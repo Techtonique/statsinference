@@ -5,6 +5,14 @@ by AIC or BIC, check the fit with fitdistrplus-style plots, and simulate from it
 
 ## Install
 
+### From GitHub
+
+```bash
+pip install git+https
+```
+
+### From PyPI
+
 ```bash
 pip install .            # from this folder
 pip install ".[all]"     # with progress bar (tqdm) and DataFrame tables (pandas)
