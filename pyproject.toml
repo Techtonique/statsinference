@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "statsinference"
+version = "0.1.0"
+description = "Maximum-likelihood fitting of univariate distributions, AIC/BIC model selection, diagnostic plots and simulation."
+readme = "README.md"
+license = "BSD-3-Clause-Clear"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Your Name" }]
+keywords = ["statistics", "distribution fitting", "maximum likelihood", "AIC", "BIC"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Intended Audience :: Science/Research",
+]
+dependencies = [
+    "numpy>=1.22",
+    "scipy>=1.9",
+    "matplotlib>=3.5",
+]
+
+[project.optional-dependencies]
+progress = ["tqdm"]
+pandas = ["pandas"]
+all = ["tqdm", "pandas"]
+test = ["pytest", "coverage"]
+dev = ["pytest", "coverage", "flake8", "black", "autopep8", "pdoc", "build", "twine"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/statsinference"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
