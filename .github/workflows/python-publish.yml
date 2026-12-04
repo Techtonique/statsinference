@@ -1,37 +1,83 @@
 name: Publish Python 🐍 distribution 📦 to PyPI
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main  # Replace with your branch name
+    branches: [main]   # test every push to main
+    tags: ["v*"]       # publish when a version tag is pushed, e.g. v0.1.0
+  pull_request:
+  workflow_dispatch:   # manual run: test, build and publish
 
 jobs:
-  publish:
+  test:
     runs-on: ubuntu-latest
-
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+    env:
+      MPLBACKEND: Agg   # no display on the runner
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v2
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.x'  # Replace with your Python version
+          python-version: ${{ matrix.python-version }}
 
-      - name: Install dependencies
+      - name: Install package with test extras
         run: |
           python -m pip install --upgrade pip
-          pip install wheel setuptools twine
+          pip install ".[all,test]"
 
-      - name: Build distribution
-        run: python setup.py sdist bdist_wheel
+      - name: Run tests
+        run: python -m pytest -q tests
 
-     # - name: Run examples 
-        #run: pip install .&&find examples -maxdepth 2 -name "*.py" -exec  python3 {} \;
+      - name: Run examples
+        run: find examples -maxdepth 2 -name "*.py" -print -exec python {} \;
 
-      - name: Publish to PyPI                
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check dist/*
+
+      - name: Check the tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          PKG_VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if [ "v${PKG_VERSION}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match pyproject version ${PKG_VERSION}"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    # Only for version tags or a manual run, never for ordinary pushes or PRs
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: pypi
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_GLOBAL }}
-          repository-url: https://upload.pypi.org/legacy/
+          skip-existing: true   # a manual re-run won't fail on an existing version
