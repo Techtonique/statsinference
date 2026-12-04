@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "statsinference"
-version = "0.1.2"
+version = "0.1.4"
 description = "Maximum-likelihood fitting of univariate distributions, AIC/BIC model selection, diagnostic plots and simulation."
 readme = "README.md"
 license = "BSD-3-Clause-Clear"
