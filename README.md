@@ -1,5 +1,9 @@
 # statsinference
 
+![PyPI](https://img.shields.io/pypi/v/statsinference) 
+[![Downloads](https://pepy.tech/badge/statsinference)](https://pepy.tech/project/statsinference) 
+[![Documentation](https://img.shields.io/badge/documentation-is_here-green)](https://techtonique.github.io/statsinference/)
+
 Fit univariate distributions to data by maximum likelihood, pick the best one
 by AIC or BIC, check the fit with fitdistrplus-style plots, and simulate from it.
 
