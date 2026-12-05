@@ -12,7 +12,7 @@ by AIC or BIC, check the fit with fitdistrplus-style plots, and simulate from it
 ### From GitHub
 
 ```bash
-pip install git+https
+pip install git+https://github.com/Techtonique/statsinference
 ```
 
 ### From PyPI
