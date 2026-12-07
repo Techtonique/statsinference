@@ -18,8 +18,7 @@ pip install git+https://github.com/Techtonique/statsinference
 ### From PyPI
 
 ```bash
-pip install .            # from this folder
-pip install ".[all]"     # with progress bar (tqdm) and DataFrame tables (pandas)
+pip install statsinference
 ```
 
 ## Quick start
